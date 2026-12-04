@@ -215,9 +215,10 @@
 .company-logo{width:38px;height:38px;border-radius:11px;object-fit:cover;flex:none;background:#000}
 </style>
 <style>
-/* ===== FX premium SatoTech (camada aditiva, 04/12/2026) ===== */
+/* ===== FX premium SatoTech (camada aditiva, 04/12/2026, v2 impacto) ===== */
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .field input:focus,.field select:focus{box-shadow:0 0 0 3px var(--acc-soft)}
+.fx-progress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
 @media (prefers-reduced-motion: no-preference){
   body,.card,.topbar,.sidebar,.login-panel,.pipe-col,.convert-box{transition:background-color .45s ease}
   @media (hover:hover) and (pointer:fine){
@@ -228,15 +229,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     .nav-item{transition:background-color .25s ease,color .25s ease}
     .cta:active,.btn-primary:active{transform:translateY(1px)}
   }
+  .brand-panel::before{content:"";position:absolute;inset:-20%;background:radial-gradient(closest-side,color-mix(in srgb,#7fd8c8 26%,transparent),transparent 70%);transform:scale(.85);animation:fx-hero-glow 16s ease-out forwards;pointer-events:none}
+  @keyframes fx-hero-glow{to{transform:scale(1.12)}}
+  .brand-panel::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14) 50%,transparent);transform:translateX(-160%) skewX(-12deg);animation:fx-beam 11s ease-in-out .5s infinite;pointer-events:none}
+  @keyframes fx-beam{0%{transform:translateX(-160%) skewX(-12deg)}14%{transform:translateX(320%) skewX(-12deg)}100%{transform:translateX(320%) skewX(-12deg)}}
+  .brand-panel>*{position:relative;z-index:1}
   .fx-rv{transition:opacity .85s cubic-bezier(.22,.61,.21,1),transform .85s cubic-bezier(.22,.61,.21,1)}
   .fx-rv.fx-pre{opacity:0;transform:translateY(16px)}
+  #loginView .fx-rv{transition-duration:.7s}
+  .stats,.cars,.pipe,.grid-main,.grid-bottom{perspective:1000px}
+  .fx-tilt.fx-pre{transform:translateY(28px) rotateX(8deg)}
   .fx-bar{transform-origin:50% 100%;transition:transform 1s cubic-bezier(.22,.61,.21,1)}
   .fx-bar.fx-bar-pre{transform:scaleY(0)}
-  .brand-orbit svg{animation:fx-drift 8s ease-in-out infinite alternate}
-  @keyframes fx-drift{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-  .cta,.btn-primary{position:relative;overflow:hidden}
-  .cta::after,.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.35) 50%,transparent 58%);transform:translateX(-130%);transition:transform .8s ease;pointer-events:none}
-  .cta:hover::after,.cta:focus-visible::after,.btn-primary:hover::after,.btn-primary:focus-visible::after{transform:translateX(130%)}
+  .fx-curtain{transition:clip-path .95s cubic-bezier(.22,.61,.21,1)}
+  .fx-curtain.fx-curtain-pre{clip-path:inset(0 0 100% 0)}
+  .brand-orbit svg{animation:fx-orbit 18s ease-out forwards}
+  @keyframes fx-orbit{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.08)}}
+  .fx-wmask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+  .fx-word{display:inline-block;transform:translateY(115%);transition:transform .7s cubic-bezier(.22,.61,.21,1)}
+  .fx-words-on .fx-word{transform:translateY(0)}
+  .cta,.btn-primary{position:relative;overflow:hidden;animation:fx-glow 3.4s ease-in-out infinite}
+  @keyframes fx-glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 12px 32px -8px color-mix(in srgb,var(--acc) 55%,transparent)}}
+  .cta::after,.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.38) 50%,transparent 58%);transform:translateX(-130%);animation:fx-sheen 4.6s ease-in-out infinite;pointer-events:none}
+  @keyframes fx-sheen{0%{transform:translateX(-130%)}22%{transform:translateX(130%)}100%{transform:translateX(130%)}}
 }
 </style>
 </head>
@@ -643,11 +658,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 })();
 </script>
 <script>
-/* ===== FX premium SatoTech (camada aditiva, 04/12/2026) ===== */
+/* ===== FX premium SatoTech (camada aditiva, 04/12/2026, v2 impacto) ===== */
 (() => {
   const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const LOGIN_SEL = '.brand-logo,.brand-tag,.brand-head,.brand-sub,.brand-orbit,.brand-foot,.login-top,.login-hello,.login-card h2,.login-card .sub,.login-card .field,.login-card .cta,.demo-note,.login-footer';
-  const APP_SEL = '.banner,.page-head,.stat,.panel,.car-card,.pipe-col,.module>h2,.module>.lead,.module>.card,.footer';
+  const LOGIN_SEL = '.brand-logo,.brand-tag,.brand-sub,.brand-orbit,.brand-foot,.login-top,.login-hello,.login-card h2,.login-card .sub,.login-card .field,.login-card .cta,.demo-note,.login-footer';
+  const APP_SEL = '.banner,.date-kicker,.head-sub,.page-head .btn-primary,.stat,.panel,.car-card,.pipe-col,.module>.lead,.module>.card,.footer';
+  const CARD_SEL = '.stat,.panel,.car-card,.pipe-col';
   function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function runCounter(el){
     if (el.dataset.fxCounted) return; el.dataset.fxCounted = '1';
@@ -659,7 +675,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     if (!isFinite(target) || target < 2) return;
     const prefix = orig.slice(0, orig.indexOf(digits.charAt(0)));
     const suffix = orig.slice(orig.lastIndexOf(digits.charAt(digits.length - 1)) + 1);
-    const dur = 1150; let t0 = null;
+    const dur = 1500; let t0 = null;
     function frame(t){
       if (t0 === null) t0 = t;
       const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
@@ -674,18 +690,45 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const countIO = ('IntersectionObserver' in window && !RM) ? new IntersectionObserver(es => {
     es.forEach(en => { if (en.isIntersecting) { runCounter(en.target); countIO.unobserve(en.target); } });
   }, { threshold: 0 }) : null;
+  const wordIO = ('IntersectionObserver' in window && !RM) ? new IntersectionObserver(es => {
+    es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('fx-words-on'); wordIO.unobserve(en.target); } });
+  }, { threshold: 0 }) : null;
   function revealEl(el){
-    el.classList.remove('fx-pre'); el.classList.remove('fx-bar-pre');
+    el.classList.remove('fx-pre'); el.classList.remove('fx-bar-pre'); el.classList.remove('fx-curtain-pre');
     const d = parseFloat(el.dataset.fxDelay || '0');
     setTimeout(() => { el.classList.remove('fx-rv'); el.style.transitionDelay = ''; }, d + 1000);
   }
-  function prep(scope, sel){
+  function splitWords(el){
+    if (!el || el.dataset.fxWords) return; el.dataset.fxWords = '1';
+    el.setAttribute('aria-label', el.innerText.replace(/\s+/g, ' ').trim());
+    const walk = node => {
+      [...node.childNodes].forEach(ch => {
+        if (ch.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const m = document.createElement('span'); m.className = 'fx-wmask'; m.setAttribute('aria-hidden', 'true');
+            const w = document.createElement('span'); w.className = 'fx-word'; w.textContent = part;
+            m.appendChild(w); frag.appendChild(m);
+          });
+          node.replaceChild(frag, ch);
+        } else if (ch.nodeType === 1 && ch.tagName !== 'BR') walk(ch);
+      });
+    };
+    walk(el);
+    el.querySelectorAll('.fx-word').forEach((w, i) => { w.style.transitionDelay = (i * 45) + 'ms'; });
+    if (RM || !wordIO) { el.classList.add('fx-words-on'); return; }
+    wordIO.observe(el);
+  }
+  function prep(scope, sel, step){
     if (!scope) return;
     let i = 0;
     scope.querySelectorAll(sel).forEach(el => {
       if (el.dataset.fxPrep) return; el.dataset.fxPrep = '1';
-      const d = (i++ % 10) * 65;
+      const d = (i++ % 10) * step;
       el.dataset.fxDelay = d; el.style.transitionDelay = d + 'ms';
+      if (el.matches(CARD_SEL)) el.classList.add('fx-tilt');
       if (RM || !revealIO) { el.style.transitionDelay = ''; return; }
       el.classList.add('fx-rv', 'fx-pre');
       revealIO.observe(el);
@@ -698,19 +741,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       b.classList.add('fx-bar', 'fx-bar-pre');
       revealIO.observe(b);
     });
+    scope.querySelectorAll('.car-photo').forEach(ph => {
+      if (ph.dataset.fxPrep) return; ph.dataset.fxPrep = '1';
+      if (RM || !revealIO) return;
+      ph.classList.add('fx-curtain', 'fx-curtain-pre');
+      revealIO.observe(ph);
+    });
     scope.querySelectorAll('.stat-value,.money').forEach(el => {
       if (countIO) countIO.observe(el); else runCounter(el);
     });
   }
   function inView(el){ const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
-  function sweep(){ document.querySelectorAll('.fx-pre,.fx-bar-pre').forEach(el => { if (inView(el)) revealEl(el); }); }
-  function forceFinal(){ document.querySelectorAll('.fx-pre,.fx-bar-pre').forEach(el => { el.classList.remove('fx-pre'); el.classList.remove('fx-bar-pre'); }); }
-  prep(document.getElementById('loginView'), LOGIN_SEL);
+  function sweep(){ document.querySelectorAll('.fx-pre,.fx-bar-pre,.fx-curtain-pre').forEach(el => { if (inView(el)) revealEl(el); }); }
+  function forceFinal(){
+    document.querySelectorAll('.fx-pre,.fx-bar-pre,.fx-curtain-pre').forEach(el => { el.classList.remove('fx-pre'); el.classList.remove('fx-bar-pre'); el.classList.remove('fx-curtain-pre'); });
+    document.querySelectorAll('.fx-wmask').forEach(m => { const t = m.closest('.brand-head,.page-title,h2'); if (t) t.classList.add('fx-words-on'); });
+  }
+  const loginView = document.getElementById('loginView');
+  prep(loginView, LOGIN_SEL, 55);
+  if (loginView) splitWords(loginView.querySelector('.brand-head'));
   const pageRoot = document.getElementById('pageRoot');
   if (pageRoot) {
-    prep(pageRoot, APP_SEL);
-    new MutationObserver(() => prep(pageRoot, APP_SEL)).observe(pageRoot, { childList: true });
+    const prepApp = () => {
+      prep(pageRoot, APP_SEL, 65);
+      pageRoot.querySelectorAll('.page-title,.module>h2,.page-head h2').forEach(splitWords);
+    };
+    prepApp();
+    new MutationObserver(prepApp).observe(pageRoot, { childList: true });
   }
+  const bar = document.createElement('div'); bar.className = 'fx-progress'; document.body.appendChild(bar);
+  let ticking = false;
+  function upd(){
+    const h = document.documentElement;
+    const max = h.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, (window.scrollY || 0) / max) : 0;
+    bar.style.transform = 'scaleX(' + p + ')'; ticking = false;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+  addEventListener('resize', upd); upd();
   window.addEventListener('load', sweep);
   setTimeout(sweep, 1800); setTimeout(sweep, 4000); setTimeout(forceFinal, 7000);
 })();
